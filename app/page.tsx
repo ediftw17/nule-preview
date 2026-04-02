@@ -2,8 +2,8 @@
 
 import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { MeshGradient } from "@paper-design/shaders-react";
 import { AnimatedGroup } from "@/components/ui/animated-group";
-import { DottedSurface } from "@/components/ui/dotted-surface";
 import { TextScramble } from "@/components/ui/text-scramble";
 import UrlInput, { type SourceType } from "@/components/builder/UrlInput";
 import SubdomainPicker from "@/components/builder/SubdomainPicker";
@@ -234,8 +234,14 @@ export default function BuilderPage() {
       position: "relative",
       overflow: "hidden",
     }}>
-      {/* Particle background — hero steps only */}
-      {(step === "input" || step === "subdomain") && <DottedSurface />}
+      {/* Mesh gradient background — always present */}
+      <div style={{ position: "fixed", inset: 0, opacity: 0.2, pointerEvents: "none" }}>
+        <MeshGradient
+          style={{ width: "100%", height: "100%" }}
+          colors={["#000000", "#1a1a1a", "#333333", "#ffffff"]}
+          speed={0.5}
+        />
+      </div>
 
       <div style={{ width: "100%", position: "relative", zIndex: 1 }}>
         <AnimatePresence mode="wait">
