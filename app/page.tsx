@@ -376,16 +376,9 @@ export default function BuilderPage() {
             </motion.div>
           )}
 
-          {/* STEP 3: Preview Reveal — fixed viewport, no scroll */}
+          {/* STEP 3: Preview Reveal — component handles its own fixed viewport */}
           {step === "preview" && (
-            <motion.div key="preview" {...stepTransition} style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 10,
-              display: "flex",
-              flexDirection: "column",
-              padding: "1rem 2rem",
-            }}>
+            <motion.div key="preview" {...stepTransition}>
               <PreviewReveal
                 subdomain={subdomain}
                 previewHtml={MOCK_PREVIEW_HTML}
