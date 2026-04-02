@@ -232,7 +232,6 @@ export default function BuilderPage() {
       justifyContent: "center",
       padding: "0 2rem",
       position: "relative",
-      overflow: "hidden",
     }}>
       {/* Mesh gradient background — fixed, full viewport */}
       <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", opacity: 0.2, pointerEvents: "none", zIndex: 0 }}>

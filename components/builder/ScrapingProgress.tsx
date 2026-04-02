@@ -430,6 +430,10 @@ export default function ScrapingProgress({ stages, cards, onComplete }: Scraping
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
                   background: "rgba(245,245,245,0.03)",
                   border: "1px solid var(--border)",
                   borderRadius: "1rem",
