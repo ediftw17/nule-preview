@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ExternalLink, ArrowRight } from "lucide-react";
+import { GrainGradient } from "@paper-design/shaders-react";
 import { TextScramble } from "@/components/ui/text-scramble";
 
 interface PreviewRevealProps {
@@ -21,7 +22,28 @@ export default function PreviewReveal({ subdomain, previewHtml }: PreviewRevealP
       flexDirection: "column",
       height: "calc(100svh - 4rem)",
       minHeight: "500px",
+      position: "relative",
     }}>
+      {/* Grain gradient background — morphs in */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.5, ease: "easeOut" }}
+        style={{ position: "fixed", inset: 0, zIndex: -1 }}
+      >
+        <GrainGradient
+          style={{ height: "100%", width: "100%" }}
+          colorBack="hsl(0, 0%, 0%)"
+          softness={0.76}
+          intensity={0.45}
+          noise={0}
+          shape="corners"
+          speed={1}
+          colors={["hsl(14, 100%, 57%)", "hsl(45, 100%, 51%)", "hsl(340, 82%, 52%)"]}
+        />
+        <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.7)" }} />
+      </motion.div>
+
       {/* Top: CTA + URL bar */}
       <motion.div
         initial={{ opacity: 0 }}
