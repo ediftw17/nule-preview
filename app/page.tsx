@@ -329,18 +329,22 @@ export default function BuilderPage() {
           {/* STEP 2: Scraping Progress */}
           {step === "scraping" && (
             <motion.div key="scraping" {...stepTransition} style={{
-              paddingTop: "4rem",
-              paddingBottom: "4rem",
+              position: "fixed",
+              inset: 0,
+              zIndex: 10,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              minHeight: "80vh",
+              justifyContent: "center",
+              padding: "2rem",
             }}>
-              {/* Fixed header — not affected by card swaps */}
+              {/* Header — absolutely positioned at top center */}
               <div style={{
+                position: "absolute",
+                top: "clamp(3rem, 8vh, 6rem)",
+                left: 0,
+                right: 0,
                 textAlign: "center",
-                marginBottom: "2rem",
-                flexShrink: 0,
               }}>
                 <p style={{
                   fontSize: "0.7rem",
@@ -361,8 +365,8 @@ export default function BuilderPage() {
                 </h2>
               </div>
 
-              {/* Scraping content — fixed size container */}
-              <div style={{ width: "100%", flex: "0 0 auto" }}>
+              {/* Scraping content — centered */}
+              <div style={{ width: "100%", maxWidth: "700px" }}>
                 <ScrapingProgress
                   stages={stages}
                   cards={cards}
