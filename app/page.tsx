@@ -36,168 +36,341 @@ const heroVariants = {
   },
 };
 
-// --- Mock scraping simulation (replace with real API calls later) ---
+// --- MOCK (kept for reference) ---
+// const MOCK_STAGES: ScrapeStage[] = [
+//   { label: "Reading your business page...", status: "waiting" },
+//   { label: "Pulling reviews...", status: "waiting" },
+//   { label: "Gathering photos...", status: "waiting" },
+//   { label: "Identifying services...", status: "waiting" },
+//   { label: "Writing your story...", status: "waiting" },
+//   { label: "Building your site...", status: "waiting" },
+// ];
 
-const MOCK_STAGES: ScrapeStage[] = [
-  { label: "Reading your business page...", status: "waiting" },
-  { label: "Pulling reviews...", status: "waiting" },
+// const MOCK_CARDS: BusinessCard[] = [
+//   {
+//     type: "identity",
+//     data: {
+//       name: "Tri County Air Solutions",
+//       category: "HVAC Contractor",
+//       rating: 4.8,
+//       reviewCount: 127,
+//     },
+//   },
+//   {
+//     type: "contact",
+//     data: {
+//       phone: "(405) 555-0172",
+//       address: "123 Main St, Shawnee, OK 74801",
+//       website: "tricountyok.com",
+//     },
+//   },
+//   {
+//     type: "hours",
+//     data: {
+//       hours: {
+//         monday: { open: "7:00 AM", close: "6:00 PM" },
+//         tuesday: { open: "7:00 AM", close: "6:00 PM" },
+//         wednesday: { open: "7:00 AM", close: "6:00 PM" },
+//         thursday: { open: "7:00 AM", close: "6:00 PM" },
+//         friday: { open: "7:00 AM", close: "6:00 PM" },
+//         saturday: { open: "8:00 AM", close: "2:00 PM" },
+//         sunday: null,
+//       },
+//     },
+//   },
+//   {
+//     type: "review",
+//     data: {
+//       rating: 5,
+//       text: "They showed up on time, explained everything clearly, and had our AC running perfectly within an hour. Best HVAC service in Shawnee.",
+//       author: "Mike R.",
+//     },
+//   },
+//   {
+//     type: "photos",
+//     data: {
+//       photos: [
+//         "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=300&h=300&fit=crop",
+//         "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=300&h=300&fit=crop",
+//         "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=300&h=300&fit=crop",
+//         "https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=300&h=300&fit=crop",
+//         "https://images.unsplash.com/photo-1631545806609-e5b3ae225f4e?w=300&h=300&fit=crop",
+//         "https://images.unsplash.com/photo-1613685703305-70d41fb3e1e5?w=300&h=300&fit=crop",
+//       ],
+//     },
+//   },
+//   {
+//     type: "services",
+//     data: {
+//       services: [
+//         { name: "AC Repair & Installation", description: "Emergency and scheduled service" },
+//         { name: "Heating Systems", description: "Furnace repair, heat pump installation" },
+//         { name: "Duct Cleaning", description: "Full duct inspection and cleaning" },
+//         { name: "Maintenance Plans", description: "Seasonal tune-ups and priority service" },
+//       ],
+//     },
+//   },
+// ];
+
+// const MOCK_PREVIEW_HTML = `...`;
+// --- END MOCK ---
+
+// --- DNA Hub type (matches API response) ---
+
+interface DnaHub {
+  name: string;
+  category: string;
+  tagline: string;
+  phone: string;
+  address: string;
+  website: string;
+  rating: number;
+  reviewCount: number;
+  hours: Record<string, { open: string; close: string } | null>;
+  reviews: Array<{ rating: number; text: string; author: string }>;
+  photos: string[];
+  services: Array<{ name: string; description: string }>;
+}
+
+// --- Real pipeline stages ---
+
+const INITIAL_STAGES: ScrapeStage[] = [
+  { label: "Fetching website...", status: "waiting" },
+  { label: "Extracting business data...", status: "waiting" },
+  { label: "Pulling reviews & ratings...", status: "waiting" },
   { label: "Gathering photos...", status: "waiting" },
   { label: "Identifying services...", status: "waiting" },
-  { label: "Writing your story...", status: "waiting" },
-  { label: "Building your site...", status: "waiting" },
+  { label: "Finalizing your profile...", status: "waiting" },
 ];
 
-const MOCK_CARDS: BusinessCard[] = [
-  {
+// Build BusinessCard array from DnaHub data
+function buildCards(hub: DnaHub): BusinessCard[] {
+  const cards: BusinessCard[] = [];
+
+  cards.push({
     type: "identity",
     data: {
-      name: "Tri County Air Solutions",
-      category: "HVAC Contractor",
-      rating: 4.8,
-      reviewCount: 127,
+      name: hub.name,
+      category: hub.category,
+      rating: hub.rating,
+      reviewCount: hub.reviewCount,
     },
-  },
-  {
+  });
+
+  cards.push({
     type: "contact",
     data: {
-      phone: "(405) 555-0172",
-      address: "123 Main St, Shawnee, OK 74801",
-      website: "tricountyok.com",
+      phone: hub.phone,
+      address: hub.address,
+      website: hub.website,
     },
-  },
-  {
+  });
+
+  cards.push({
     type: "hours",
-    data: {
-      hours: {
-        monday: { open: "7:00 AM", close: "6:00 PM" },
-        tuesday: { open: "7:00 AM", close: "6:00 PM" },
-        wednesday: { open: "7:00 AM", close: "6:00 PM" },
-        thursday: { open: "7:00 AM", close: "6:00 PM" },
-        friday: { open: "7:00 AM", close: "6:00 PM" },
-        saturday: { open: "8:00 AM", close: "2:00 PM" },
-        sunday: null,
-      },
-    },
-  },
-  {
-    type: "review",
-    data: {
-      rating: 5,
-      text: "They showed up on time, explained everything clearly, and had our AC running perfectly within an hour. Best HVAC service in Shawnee.",
-      author: "Mike R.",
-    },
-  },
-  {
+    data: { hours: hub.hours },
+  });
+
+  if (hub.reviews.length > 0) {
+    cards.push({
+      type: "review",
+      data: hub.reviews[0],
+    });
+  } else {
+    // Placeholder review card so stage count matches
+    cards.push({
+      type: "review",
+      data: { rating: 5, text: "Great business, highly recommended!", author: "Customer" },
+    });
+  }
+
+  cards.push({
     type: "photos",
-    data: {
-      photos: [
-        "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=300&h=300&fit=crop",
-        "https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=300&h=300&fit=crop",
-        "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=300&h=300&fit=crop",
-        "https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=300&h=300&fit=crop",
-        "https://images.unsplash.com/photo-1631545806609-e5b3ae225f4e?w=300&h=300&fit=crop",
-        "https://images.unsplash.com/photo-1613685703305-70d41fb3e1e5?w=300&h=300&fit=crop",
-      ],
-    },
-  },
-  {
+    data: { photos: hub.photos },
+  });
+
+  cards.push({
     type: "services",
-    data: {
-      services: [
-        { name: "AC Repair & Installation", description: "Emergency and scheduled service" },
-        { name: "Heating Systems", description: "Furnace repair, heat pump installation" },
-        { name: "Duct Cleaning", description: "Full duct inspection and cleaning" },
-        { name: "Maintenance Plans", description: "Seasonal tune-ups and priority service" },
-      ],
-    },
-  },
-];
+    data: { services: hub.services },
+  });
 
-const MOCK_PREVIEW_HTML = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,-apple-system,sans-serif;color:#1a1a1a;background:#fff}
-nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:#1a4fa0;color:#fff}
-nav h1{font-size:1.125rem;font-weight:600}
-nav a{color:#fff;text-decoration:none;padding:0.5rem 1.25rem;background:rgba(255,255,255,0.2);border-radius:6px;font-size:0.875rem}
-.hero{padding:4rem 2rem;text-align:center;background:linear-gradient(135deg,#1a4fa0,#2563eb);color:#fff}
-.hero h2{font-size:2.5rem;font-weight:700;margin-bottom:1rem}
-.hero p{font-size:1.125rem;opacity:0.9;max-width:600px;margin:0 auto 2rem}
-.hero .cta{display:inline-block;padding:0.875rem 2rem;background:#f97316;color:#fff;text-decoration:none;border-radius:8px;font-weight:600}
-.services{padding:4rem 2rem;max-width:900px;margin:0 auto}
-.services h3{font-size:1.5rem;margin-bottom:2rem;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
-.card{padding:1.5rem;border:1px solid #e5e7eb;border-radius:12px}
-.card h4{font-size:1rem;margin-bottom:0.5rem}
-.card p{font-size:0.875rem;color:#6b7280}
-.reviews{padding:3rem 2rem;background:#f9fafb;text-align:center}
-.reviews h3{font-size:1.5rem;margin-bottom:0.5rem}
-.stars{color:#eab308;font-size:1.25rem;margin-bottom:1rem}
-.review-text{font-style:italic;max-width:500px;margin:0 auto 0.5rem;color:#374151}
-.review-author{font-size:0.875rem;color:#9ca3af}
-footer{padding:2rem;text-align:center;background:#1a1a1a;color:#9ca3af;font-size:0.8125rem}
-footer a{color:#9ca3af}
-</style></head><body>
-<nav><h1>Tri County Air Solutions</h1><a href="tel:4055550172">Call (405) 555-0172</a></nav>
-<div class="hero">
-<h2>Your Comfort, Our Priority</h2>
-<p>Full-service HVAC solutions for homes and businesses in Shawnee and the Tri-County area.</p>
-<a class="cta" href="#">Get a Free Quote</a>
-</div>
-<div class="services">
-<h3>Our Services</h3>
-<div class="grid">
-<div class="card"><h4>AC Repair & Installation</h4><p>Emergency and scheduled service for all makes and models.</p></div>
-<div class="card"><h4>Heating Systems</h4><p>Furnace repair, heat pump installation, and winter prep.</p></div>
-<div class="card"><h4>Duct Cleaning</h4><p>Full duct inspection and professional cleaning service.</p></div>
-<div class="card"><h4>Maintenance Plans</h4><p>Seasonal tune-ups and priority service membership.</p></div>
-</div>
-</div>
-<div class="reviews">
-<h3>What Our Customers Say</h3>
-<div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-<p class="review-text">"They showed up on time, explained everything clearly, and had our AC running perfectly within an hour. Best HVAC service in Shawnee."</p>
-<p class="review-author">- Mike R.</p>
-</div>
-<footer><p>&copy; 2026 Tri County Air Solutions &middot; A <a href="https://nule.io">Nule & Co.</a> website</p></footer>
-</body></html>`;
+  return cards;
+}
 
-function useMockScrape() {
-  const [stages, setStages] = useState<ScrapeStage[]>(MOCK_STAGES);
+// --- Real pipeline hook ---
+
+function useRealPipeline() {
+  const [stages, setStages] = useState<ScrapeStage[]>(INITIAL_STAGES);
   const [cards, setCards] = useState<BusinessCard[]>([]);
+  const [generatedHtml, setGeneratedHtml] = useState<string>("");
+  const [liveUrl, setLiveUrl] = useState<string>("");
+  const [error, setError] = useState<string>("");
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const abortRef = useRef(false);
 
-  const start = useCallback(() => {
+  const reset = useCallback(() => {
     timerRefs.current.forEach(clearTimeout);
     timerRefs.current = [];
-
-    const delays = [0, 2000, 4500, 7000, 10000, 13000];
-    const completions = [1500, 4000, 6500, 9500, 12500, 15000];
-
-    delays.forEach((delay, i) => {
-      const t1 = setTimeout(() => {
-        setStages((prev) =>
-          prev.map((s, j) => (j === i ? { ...s, status: "active" } : s))
-        );
-      }, delay);
-      timerRefs.current.push(t1);
-
-      const t2 = setTimeout(() => {
-        setStages((prev) =>
-          prev.map((s, j) => (j === i ? { ...s, status: "complete" } : s))
-        );
-        if (MOCK_CARDS[i]) {
-          setCards((prev) => [...prev, MOCK_CARDS[i]]);
-        }
-      }, completions[i]);
-      timerRefs.current.push(t2);
-    });
-
-    return () => timerRefs.current.forEach(clearTimeout);
+    abortRef.current = false;
+    setStages(INITIAL_STAGES.map(s => ({ ...s, status: "waiting" })));
+    setCards([]);
+    setGeneratedHtml("");
+    setLiveUrl("");
+    setError("");
   }, []);
 
-  return { stages, cards, start };
+  const start = useCallback(async (url: string, _sourceType: SourceType, subdomain: string) => {
+    reset();
+
+    // Helper to advance a stage to active/complete with timing
+    const activateStage = (index: number) => {
+      setStages(prev => prev.map((s, j) => (j === index ? { ...s, status: "active" } : s)));
+    };
+    const completeStage = (index: number) => {
+      setStages(prev => prev.map((s, j) => (j === index ? { ...s, status: "complete" } : s)));
+    };
+    const errorStage = (index: number) => {
+      setStages(prev => prev.map((s, j) => (j === index ? { ...s, status: "error" } : s)));
+    };
+    const addCard = (card: BusinessCard) => {
+      setCards(prev => [...prev, card]);
+    };
+
+    const wait = (ms: number) => new Promise<void>(resolve => {
+      const t = setTimeout(resolve, ms);
+      timerRefs.current.push(t);
+    });
+
+    try {
+      // --- Stage 1: Scrape ---
+      activateStage(0);
+
+      const scrapeRes = await fetch("/api/scrape", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, sourceType: "website" }),
+      });
+
+      if (!scrapeRes.ok) {
+        const errData = await scrapeRes.json().catch(() => ({ error: "Scrape request failed" }));
+        throw new Error(errData.error || `Scrape failed (${scrapeRes.status})`);
+      }
+
+      const { dnaHub } = await scrapeRes.json() as { dnaHub: DnaHub };
+      if (!dnaHub) throw new Error("No data returned from scrape");
+
+      if (abortRef.current) return;
+
+      // Build all cards from real data
+      const allCards = buildCards(dnaHub);
+
+      // Complete stage 0, animate remaining stages with cards
+      completeStage(0);
+      addCard(allCards[0]); // identity
+
+      await wait(1200);
+      if (abortRef.current) return;
+
+      // Stage 1: Extracting business data
+      activateStage(1);
+      await wait(800);
+      completeStage(1);
+      addCard(allCards[1]); // contact
+
+      await wait(1200);
+      if (abortRef.current) return;
+
+      // Stage 2: Pulling reviews
+      activateStage(2);
+      await wait(800);
+      completeStage(2);
+      addCard(allCards[2]); // hours
+
+      await wait(1200);
+      if (abortRef.current) return;
+
+      // Stage 3: Gathering photos
+      activateStage(3);
+      await wait(800);
+      completeStage(3);
+      addCard(allCards[3]); // review
+
+      await wait(1200);
+      if (abortRef.current) return;
+
+      // Stage 4: Identifying services
+      activateStage(4);
+      await wait(800);
+      completeStage(4);
+      addCard(allCards[4]); // photos
+
+      await wait(1200);
+      if (abortRef.current) return;
+
+      // Stage 5: Finalizing — actually generate + deploy in parallel with animation
+      activateStage(5);
+
+      // Fire generate + deploy
+      const generateRes = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dnaHub }),
+      });
+
+      if (!generateRes.ok) {
+        const errData = await generateRes.json().catch(() => ({ error: "Generate request failed" }));
+        throw new Error(errData.error || `Generate failed (${generateRes.status})`);
+      }
+
+      const { html } = await generateRes.json() as { html: string };
+      if (!html) throw new Error("No HTML returned from generate");
+
+      if (abortRef.current) return;
+      setGeneratedHtml(html);
+
+      // Deploy
+      const deployRes = await fetch("/api/deploy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subdomain, html }),
+      });
+
+      if (!deployRes.ok) {
+        const errData = await deployRes.json().catch(() => ({ error: "Deploy request failed" }));
+        throw new Error(errData.error || `Deploy failed (${deployRes.status})`);
+      }
+
+      const { url: deployedUrl } = await deployRes.json() as { url: string };
+      if (deployedUrl) setLiveUrl(deployedUrl);
+
+      if (abortRef.current) return;
+
+      // Complete final stage + last card
+      completeStage(5);
+      addCard(allCards[5]); // services
+
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Pipeline failed";
+      setError(msg);
+      console.error("[pipeline]", msg);
+
+      // Mark the current active stage as error, complete the rest
+      setStages(prev => {
+        const activeIdx = prev.findIndex(s => s.status === "active");
+        if (activeIdx >= 0) {
+          return prev.map((s, j) => {
+            if (j === activeIdx) return { ...s, status: "error" as const };
+            if (j > activeIdx) return { ...s, status: "complete" as const };
+            return s;
+          });
+        }
+        // If no active stage, mark all remaining as complete so onComplete fires
+        return prev.map(s => s.status === "waiting" ? { ...s, status: "complete" as const } : s);
+      });
+    }
+  }, [reset]);
+
+  return { stages, cards, generatedHtml, liveUrl, error, start, reset };
 }
 
 export default function BuilderPage() {
@@ -205,7 +378,7 @@ export default function BuilderPage() {
   const [url, setUrl] = useState("");
   const [sourceType, setSourceType] = useState<SourceType>("gbp");
   const [subdomain, setSubdomain] = useState("");
-  const { stages, cards, start: startScrape } = useMockScrape();
+  const { stages, cards, generatedHtml, liveUrl, start: startPipeline } = useRealPipeline();
 
   const handleUrlSubmit = useCallback((submittedUrl: string, type: SourceType) => {
     setUrl(submittedUrl);
@@ -216,8 +389,8 @@ export default function BuilderPage() {
   const handleSubdomainClaim = useCallback((claimed: string) => {
     setSubdomain(claimed);
     setStep("scraping");
-    startScrape();
-  }, [startScrape]);
+    startPipeline(url, sourceType, claimed);
+  }, [startPipeline, url, sourceType]);
 
   const handleScrapeComplete = useCallback(() => {
     setStep("preview");
@@ -381,7 +554,8 @@ export default function BuilderPage() {
             <motion.div key="preview" {...stepTransition}>
               <PreviewReveal
                 subdomain={subdomain}
-                previewHtml={MOCK_PREVIEW_HTML}
+                previewHtml={generatedHtml}
+                liveUrl={liveUrl}
               />
             </motion.div>
           )}
