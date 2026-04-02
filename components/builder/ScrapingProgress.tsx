@@ -415,8 +415,8 @@ export default function ScrapingProgress({ stages, cards, onComplete }: Scraping
         </div>
       </div>
 
-      {/* Data card — shows only the latest card, swaps in place */}
-      <div style={{ minHeight: "200px", position: "relative" }}>
+      {/* Data card — fixed height so header doesn't shift */}
+      <div style={{ height: "380px", position: "relative", overflow: "hidden" }}>
         <AnimatePresence mode="wait">
           {cards.length > 0 && (() => {
             const card = cards[cards.length - 1];

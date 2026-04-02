@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { CustomCursor } from "@/components/ui/custom-cursor";
+import { SparkEffect } from "@/components/ui/spark-effect";
 import "./globals.css";
 
 const geist = Geist({
@@ -39,6 +40,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geist.variable}`}>
       <body style={{ cursor: "none" }}>
+        <SparkEffect
+          amount={3000}
+          speed={0.03}
+          lifetime={300}
+          direction={{ x: -0.3, y: 0.8 }}
+          size={[2, 2]}
+          maxopacity={0.5}
+          color="180, 180, 180"
+          randColor={false}
+          acceleration={[3, 15]}
+        />
         <CustomCursor />
         {children}
       </body>
