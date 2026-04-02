@@ -248,7 +248,7 @@ export default function BuilderPage() {
                   letterSpacing: "0.2em",
                   textTransform: "uppercase",
                   color: "var(--fg-muted)",
-                  margin: "0 0 1rem",
+                  margin: "0 0 1.25rem",
                 }}>
                   <TextScramble text="Free Preview" />
                 </p>
@@ -258,7 +258,7 @@ export default function BuilderPage() {
                   fontWeight: 300,
                   letterSpacing: "-0.04em",
                   lineHeight: 1.05,
-                  margin: "0 0 1.5rem",
+                  margin: "0 0 1.25rem",
                   color: "var(--fg)",
                 }}>
                   See your new website<br />in 60 seconds
@@ -266,7 +266,7 @@ export default function BuilderPage() {
 
                 <p style={{
                   maxWidth: "520px",
-                  margin: "0 auto 2.5rem",
+                  margin: "0 auto 2rem",
                   color: "var(--fg-muted)",
                   fontSize: "0.9375rem",
                   lineHeight: 1.6,
@@ -279,7 +279,7 @@ export default function BuilderPage() {
                 <p style={{
                   fontSize: "0.6875rem",
                   color: "var(--fg-subtle)",
-                  marginTop: "3rem",
+                  marginTop: "2rem",
                   letterSpacing: "0.02em",
                 }}>
                   No payment required. No account needed.

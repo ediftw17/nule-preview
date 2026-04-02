@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { CustomCursor } from "@/components/ui/custom-cursor";
 import "./globals.css";
 
 const geist = Geist({
@@ -37,7 +38,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geist.variable}`}>
-      <body>{children}</body>
+      <body style={{ cursor: "none" }}>
+        <CustomCursor />
+        {children}
+      </body>
     </html>
   );
 }

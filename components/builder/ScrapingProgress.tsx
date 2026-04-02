@@ -415,16 +415,20 @@ export default function ScrapingProgress({ stages, cards, onComplete }: Scraping
         </div>
       </div>
 
-      {/* Data cards */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        <AnimatePresence>
-          {cards.map((card, i) => {
+      {/* Data card — shows only the latest card, swaps in place */}
+      <div style={{ minHeight: "200px", position: "relative" }}>
+        <AnimatePresence mode="wait">
+          {cards.length > 0 && (() => {
+            const card = cards[cards.length - 1];
             const CardContent = cardComponents[card.type];
+            const { label, Icon } = cardLabels[card.type];
             return (
               <motion.div
                 key={card.type}
-                {...cardTransition}
-                transition={{ ...cardTransition.transition, delay: i >= prevCardsLen.current ? 0.2 : 0 }}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   background: "rgba(245,245,245,0.03)",
                   border: "1px solid var(--border)",
@@ -435,26 +439,21 @@ export default function ScrapingProgress({ stages, cards, onComplete }: Scraping
                   gap: "0.75rem",
                 }}
               >
-                {(() => {
-                  const { label, Icon } = cardLabels[card.type];
-                  return (
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <Icon size={11} style={{ color: "var(--fg-subtle)" }} />
-                      <span style={{
-                        fontSize: "0.6875rem",
-                        letterSpacing: "0.1em",
-                        textTransform: "uppercase",
-                        color: "var(--fg-subtle)",
-                      }}>
-                        {label}
-                      </span>
-                    </div>
-                  );
-                })()}
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <Icon size={11} style={{ color: "var(--fg-subtle)" }} />
+                  <span style={{
+                    fontSize: "0.6875rem",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    color: "var(--fg-subtle)",
+                  }}>
+                    {label}
+                  </span>
+                </div>
                 <CardContent data={card.data} />
               </motion.div>
             );
-          })}
+          })()}
         </AnimatePresence>
       </div>
     </div>
