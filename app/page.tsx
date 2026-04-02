@@ -229,11 +229,10 @@ export default function BuilderPage() {
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      justifyContent: step === "input" || step === "subdomain" ? "center" : "flex-start",
-      padding: step === "scraping" || step === "preview" ? "6rem 2rem 4rem" : "0 2rem",
+      justifyContent: "center",
+      padding: "0 2rem",
       position: "relative",
       overflow: "hidden",
-      transition: "padding 0.5s ease",
     }}>
       {/* Particle background — hero steps only */}
       {(step === "input" || step === "subdomain") && <DottedSurface />}
@@ -324,7 +323,7 @@ export default function BuilderPage() {
 
           {/* STEP 2: Scraping Progress */}
           {step === "scraping" && (
-            <motion.div key="scraping" {...stepTransition}>
+            <motion.div key="scraping" {...stepTransition} style={{ paddingTop: "4rem", paddingBottom: "4rem" }}>
               <div style={{ textAlign: "center", marginBottom: "2rem" }}>
                 <p style={{
                   fontSize: "0.7rem",
@@ -355,7 +354,7 @@ export default function BuilderPage() {
 
           {/* STEP 3: Preview Reveal */}
           {step === "preview" && (
-            <motion.div key="preview" {...stepTransition}>
+            <motion.div key="preview" {...stepTransition} style={{ paddingTop: "4rem", paddingBottom: "4rem" }}>
               <PreviewReveal
                 subdomain={subdomain}
                 previewHtml={MOCK_PREVIEW_HTML}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, X, Star } from "lucide-react";
+import { Check, X, Star, Building2, Phone, Clock, MessageSquareQuote, Images, Wrench, MapPin, Globe } from "lucide-react";
 
 export interface ScrapeStage {
   label: string;
@@ -27,38 +27,58 @@ const cardTransition = {
   transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
 };
 
+const iconBox = {
+  width: "36px",
+  height: "36px",
+  borderRadius: "10px",
+  background: "rgba(245,245,245,0.05)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flexShrink: 0,
+} as const;
+
 function IdentityCard({ data }: { data: Record<string, unknown> }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-      <h3 style={{ fontSize: "1.5rem", fontWeight: 600, letterSpacing: "-0.03em", margin: 0 }}>
-        {data.name as string}
-      </h3>
-      {Boolean(data.category) && (
-        <span style={{
-          fontSize: "0.6875rem",
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          padding: "0.25rem 0.625rem",
-          background: "rgba(245,245,245,0.06)",
-          borderRadius: "4px",
-          color: "var(--fg-muted)",
-          alignSelf: "flex-start",
-        }}>
-          {data.category as string}
-        </span>
-      )}
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+        <div style={{ ...iconBox, background: "rgba(99,102,241,0.15)" }}>
+          <Building2 size={18} style={{ color: "#818cf8" }} />
+        </div>
+        <div>
+          <h3 style={{ fontSize: "1.375rem", fontWeight: 600, letterSpacing: "-0.03em", margin: 0 }}>
+            {data.name as string}
+          </h3>
+          {Boolean(data.category) && (
+            <span style={{ fontSize: "0.75rem", color: "var(--fg-muted)", letterSpacing: "0.02em" }}>
+              {data.category as string}
+            </span>
+          )}
+        </div>
+      </div>
       {Boolean(data.rating) && (
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "0.75rem",
+          padding: "0.75rem 1rem",
+          background: "rgba(234,179,8,0.06)",
+          borderRadius: "8px",
+          border: "1px solid rgba(234,179,8,0.1)",
+        }}>
           <div style={{ display: "flex", gap: "2px" }}>
             {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} size={12} style={{
+              <Star key={i} size={14} style={{
                 fill: i < Math.round(data.rating as number) ? "#eab308" : "transparent",
                 color: i < Math.round(data.rating as number) ? "#eab308" : "rgba(245,245,245,0.15)",
               }} />
             ))}
           </div>
+          <span style={{ fontSize: "0.875rem", fontWeight: 500 }}>
+            {data.rating as number}
+          </span>
           <span style={{ fontSize: "0.8125rem", color: "var(--fg-muted)" }}>
-            {data.rating as number} &middot; {data.reviewCount as number} reviews
+            {data.reviewCount as number} reviews
           </span>
         </div>
       )}
@@ -68,11 +88,26 @@ function IdentityCard({ data }: { data: Record<string, unknown> }) {
 
 function ContactCard({ data }: { data: Record<string, unknown> }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-      <p style={{ fontSize: "0.875rem", margin: 0 }}>{data.phone as string}</p>
-      <p style={{ fontSize: "0.8125rem", color: "var(--fg-muted)", margin: 0 }}>{data.address as string}</p>
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ ...iconBox, background: "rgba(74,222,128,0.1)" }}>
+          <Phone size={16} style={{ color: "#4ade80" }} />
+        </div>
+        <span style={{ fontSize: "1rem", fontWeight: 500 }}>{data.phone as string}</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={iconBox}>
+          <MapPin size={16} style={{ color: "var(--fg-muted)" }} />
+        </div>
+        <span style={{ fontSize: "0.8125rem", color: "var(--fg-muted)" }}>{data.address as string}</span>
+      </div>
       {Boolean(data.website) && (
-        <p style={{ fontSize: "0.8125rem", color: "var(--fg-muted)", margin: 0 }}>{data.website as string}</p>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div style={iconBox}>
+            <Globe size={16} style={{ color: "var(--fg-muted)" }} />
+          </div>
+          <span style={{ fontSize: "0.8125rem", color: "var(--fg-muted)" }}>{data.website as string}</span>
+        </div>
       )}
     </div>
   );
@@ -83,16 +118,40 @@ function HoursCard({ data }: { data: Record<string, unknown> }) {
   if (!hours) return null;
   const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const today = new Date().toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "0.25rem 1rem" }}>
-      {days.map((day, i) => (
-        <div key={day} style={{ display: "contents" }}>
-          <span style={{ fontSize: "0.8125rem", fontWeight: 500 }}>{dayLabels[i]}</span>
-          <span style={{ fontSize: "0.8125rem", color: "var(--fg-muted)" }}>
-            {hours[day] ? `${hours[day]!.open} - ${hours[day]!.close}` : "Closed"}
-          </span>
-        </div>
-      ))}
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+      {days.map((day, i) => {
+        const isToday = day === today;
+        const isOpen = !!hours[day];
+        return (
+          <div key={day} style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            padding: "0.375rem 0.625rem",
+            borderRadius: "6px",
+            background: isToday ? "rgba(74,222,128,0.06)" : "transparent",
+            border: isToday ? "1px solid rgba(74,222,128,0.1)" : "1px solid transparent",
+          }}>
+            <span style={{
+              fontSize: "0.8125rem",
+              fontWeight: isToday ? 600 : 400,
+              color: isToday ? "var(--fg)" : "var(--fg-muted)",
+            }}>
+              {dayLabels[i]}
+              {isToday && <span style={{ fontSize: "0.625rem", marginLeft: "0.5rem", color: "#4ade80", fontWeight: 500 }}>TODAY</span>}
+            </span>
+            <span style={{
+              fontSize: "0.8125rem",
+              color: isOpen ? (isToday ? "var(--fg)" : "var(--fg-muted)") : "rgba(248,113,113,0.7)",
+              fontWeight: isToday ? 500 : 400,
+            }}>
+              {isOpen ? `${hours[day]!.open} - ${hours[day]!.close}` : "Closed"}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -101,39 +160,59 @@ function ReviewCard({ data }: { data: Record<string, unknown> }) {
   const text = data.text as string;
   const words = text.split(" ");
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-      <div style={{ display: "flex", gap: "2px" }}>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star key={i} size={12} style={{
-            fill: i < (data.rating as number) ? "#eab308" : "transparent",
-            color: i < (data.rating as number) ? "#eab308" : "rgba(245,245,245,0.15)",
-          }} />
-        ))}
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", gap: "2px" }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star key={i} size={14} style={{
+              fill: i < (data.rating as number) ? "#eab308" : "transparent",
+              color: i < (data.rating as number) ? "#eab308" : "rgba(245,245,245,0.15)",
+            }} />
+          ))}
+        </div>
       </div>
-      <motion.p
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: {},
-          visible: { transition: { staggerChildren: 0.05, delayChildren: 0.2 } },
-        }}
-        style={{ fontSize: "0.9375rem", fontStyle: "italic", lineHeight: 1.7, margin: 0 }}
-      >
-        {words.map((word, i) => (
-          <motion.span
-            key={i}
-            variants={{
-              hidden: { opacity: 0.15 },
-              visible: { opacity: 1, transition: { duration: 0.3, ease: "easeOut" } },
-            }}
-            style={{ display: "inline" }}
-          >
-            {i === 0 ? `\u201C${word}` : i === words.length - 1 ? `${word}\u201D` : word}
-            {i < words.length - 1 ? " " : ""}
-          </motion.span>
-        ))}
-      </motion.p>
-      <span style={{ fontSize: "0.75rem", color: "var(--fg-muted)" }}>{data.author as string}</span>
+      <div style={{ borderLeft: "2px solid rgba(245,245,245,0.1)", paddingLeft: "1rem" }}>
+        <motion.p
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: {},
+            visible: { transition: { staggerChildren: 0.05, delayChildren: 0.2 } },
+          }}
+          style={{ fontSize: "0.9375rem", fontStyle: "italic", lineHeight: 1.7, margin: 0, color: "var(--fg)" }}
+        >
+          {words.map((word, i) => (
+            <motion.span
+              key={i}
+              variants={{
+                hidden: { opacity: 0.15 },
+                visible: { opacity: 1, transition: { duration: 0.3, ease: "easeOut" } },
+              }}
+              style={{ display: "inline" }}
+            >
+              {i === 0 ? `\u201C${word}` : i === words.length - 1 ? `${word}\u201D` : word}
+              {i < words.length - 1 ? " " : ""}
+            </motion.span>
+          ))}
+        </motion.p>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <div style={{
+          width: "28px",
+          height: "28px",
+          borderRadius: "50%",
+          background: "rgba(245,245,245,0.08)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "0.6875rem",
+          fontWeight: 600,
+          color: "var(--fg-muted)",
+        }}>
+          {(data.author as string).charAt(0)}
+        </div>
+        <span style={{ fontSize: "0.8125rem", color: "var(--fg-muted)" }}>{data.author as string}</span>
+      </div>
     </div>
   );
 }
@@ -145,14 +224,15 @@ function PhotosCard({ data }: { data: Record<string, unknown> }) {
       {photos.slice(0, 6).map((url, i) => (
         <motion.div
           key={i}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: i * 0.15, duration: 0.4 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: i * 0.12, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           style={{
             aspectRatio: "1",
-            borderRadius: "8px",
+            borderRadius: "10px",
             overflow: "hidden",
             background: "rgba(245,245,245,0.05)",
+            border: "1px solid var(--border)",
           }}
         >
           <img
@@ -170,29 +250,37 @@ function PhotosCard({ data }: { data: Record<string, unknown> }) {
 function ServicesCard({ data }: { data: Record<string, unknown> }) {
   const services = data.services as { name: string; description?: string }[];
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
       {services.map((s, i) => (
-        <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
-          <Check size={12} style={{ color: "var(--fg)", flexShrink: 0, marginTop: "3px" }} />
-          <div>
-            <span style={{ fontSize: "0.875rem" }}>{s.name}</span>
-            {s.description && (
-              <p style={{ fontSize: "0.75rem", color: "var(--fg-muted)", margin: "0.125rem 0 0" }}>{s.description}</p>
-            )}
+        <div key={i} style={{
+          padding: "0.875rem",
+          borderRadius: "8px",
+          background: "rgba(245,245,245,0.02)",
+          border: "1px solid var(--border)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.25rem",
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <Wrench size={12} style={{ color: "var(--fg-muted)" }} />
+            <span style={{ fontSize: "0.8125rem", fontWeight: 500 }}>{s.name}</span>
           </div>
+          {s.description && (
+            <p style={{ fontSize: "0.6875rem", color: "var(--fg-muted)", margin: 0, paddingLeft: "1.25rem" }}>{s.description}</p>
+          )}
         </div>
       ))}
     </div>
   );
 }
 
-const cardLabels: Record<BusinessCard["type"], string> = {
-  identity: "Business",
-  contact: "Contact & Location",
-  hours: "Hours",
-  review: "Top Review",
-  photos: "Photos",
-  services: "Services",
+const cardLabels: Record<BusinessCard["type"], { label: string; Icon: typeof Building2 }> = {
+  identity: { label: "Business", Icon: Building2 },
+  contact: { label: "Contact & Location", Icon: Phone },
+  hours: { label: "Hours", Icon: Clock },
+  review: { label: "Top Review", Icon: MessageSquareQuote },
+  photos: { label: "Photos", Icon: Images },
+  services: { label: "Services", Icon: Wrench },
 };
 
 const cardComponents: Record<BusinessCard["type"], React.FC<{ data: Record<string, unknown> }>> = {
@@ -364,14 +452,22 @@ export default function ScrapingProgress({ stages, cards, onComplete }: Scraping
                     gap: "0.75rem",
                   }}
                 >
-                  <span style={{
-                    fontSize: "0.6875rem",
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase",
-                    color: "var(--fg-subtle)",
-                  }}>
-                    {cardLabels[card.type]}
-                  </span>
+                  {(() => {
+                    const { label, Icon } = cardLabels[card.type];
+                    return (
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                        <Icon size={11} style={{ color: "var(--fg-subtle)" }} />
+                        <span style={{
+                          fontSize: "0.6875rem",
+                          letterSpacing: "0.1em",
+                          textTransform: "uppercase",
+                          color: "var(--fg-subtle)",
+                        }}>
+                          {label}
+                        </span>
+                      </div>
+                    );
+                  })()}
                   <CardContent data={card.data} />
                 </motion.div>
               );
