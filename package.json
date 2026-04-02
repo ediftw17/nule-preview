@@ -25,6 +25,9 @@
     "tailwind-merge": "^3.5.0",
     "three": "^0.183.2"
   },
+  "engines": {
+    "node": "20.x"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.2",
     "@types/node": "^20",
