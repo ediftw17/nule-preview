@@ -308,172 +308,154 @@ export default function ScrapingProgress({ stages, cards, onComplete }: Scraping
     prevCardsLen.current = cards.length;
   }, [cards.length]);
 
-  return (
-    <div style={{ width: "100%", maxWidth: "1000px", margin: "0 auto" }}>
-      {/* Progress bar */}
-      <div style={{
-        height: "2px",
-        background: "var(--border)",
-        borderRadius: "1px",
-        overflow: "hidden",
-        marginBottom: "3rem",
-      }}>
-        <motion.div
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          style={{ height: "100%", background: "var(--fg)" }}
-        />
-      </div>
+  // Find the current active stage (or the last completed one)
+  const activeIndex = stages.findIndex((s) => s.status === "active");
+  const currentStage = activeIndex >= 0 ? stages[activeIndex] : stages[completedCount - 1];
+  const currentIndex = activeIndex >= 0 ? activeIndex : completedCount - 1;
+  const allDone = stages.every((s) => s.status === "complete" || s.status === "error");
 
+  return (
+    <div style={{ width: "100%", maxWidth: "700px", margin: "0 auto" }}>
+      {/* Stage indicator — morphs in place */}
       <div style={{
-        display: "grid",
-        gridTemplateColumns: "280px 1fr",
-        gap: "3rem",
-        alignItems: "start",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "1.5rem",
+        marginBottom: "2.5rem",
       }}>
-        {/* Left: Progress stepper */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "0", position: "relative" }}>
+        {/* Progress dots */}
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
           {stages.map((stage, i) => (
             <div
               key={i}
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.75rem",
-                padding: "0.875rem 0",
-                position: "relative",
+                width: i === currentIndex ? 24 : 8,
+                height: 8,
+                borderRadius: i === currentIndex ? 4 : "50%",
+                background: stage.status === "complete" ? "#4ade80"
+                  : stage.status === "active" ? "var(--fg)"
+                  : stage.status === "error" ? "#f87171"
+                  : "rgba(245,245,245,0.1)",
+                transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
-            >
-              {/* Connector line */}
-              {i < stages.length - 1 && (
-                <div style={{
-                  position: "absolute",
-                  left: "7px",
-                  top: "calc(50% + 10px)",
-                  width: "1px",
-                  height: "calc(100% - 10px)",
-                  background: stage.status === "complete" ? "rgba(245,245,245,0.2)" : "var(--border)",
-                  transition: "background 0.5s ease",
-                }} />
-              )}
+            />
+          ))}
+        </div>
 
-              {/* Dot */}
-              <div style={{ position: "relative", width: "15px", height: "15px", flexShrink: 0 }}>
-                {stage.status === "active" && (
+        {/* Current stage label — morphs */}
+        <div style={{ minHeight: "1.5rem", position: "relative" }}>
+          <AnimatePresence mode="wait">
+            {currentStage && (
+              <motion.div
+                key={currentIndex}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.625rem",
+                }}
+              >
+                {currentStage.status === "active" && (
                   <motion.div
                     animate={{ opacity: [0.4, 1, 0.4] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
                     style={{
-                      width: "15px",
-                      height: "15px",
+                      width: "8px",
+                      height: "8px",
                       borderRadius: "50%",
                       background: "var(--fg)",
+                      flexShrink: 0,
                     }}
                   />
                 )}
-                {stage.status === "complete" && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", bounce: 0.5, duration: 0.5 }}
-                    style={{
-                      width: "15px",
-                      height: "15px",
-                      borderRadius: "50%",
-                      background: "#4ade80",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Check size={9} style={{ color: "#0a0a0a" }} />
-                  </motion.div>
+                {currentStage.status === "complete" && (
+                  <Check size={14} style={{ color: "#4ade80", flexShrink: 0 }} />
                 )}
-                {stage.status === "error" && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    style={{
-                      width: "15px",
-                      height: "15px",
-                      borderRadius: "50%",
-                      background: "rgba(248,113,113,0.3)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <X size={9} style={{ color: "#f87171" }} />
-                  </motion.div>
-                )}
-                {stage.status === "waiting" && (
-                  <div style={{
-                    width: "15px",
-                    height: "15px",
-                    borderRadius: "50%",
-                    border: "1px solid var(--border)",
-                  }} />
-                )}
-              </div>
-
-              {/* Label */}
-              <span style={{
-                fontSize: "0.8125rem",
-                color: stage.status === "waiting" ? "var(--fg-subtle)" :
-                       stage.status === "error" ? "#f87171" : "var(--fg-muted)",
-                transition: "color 0.3s ease",
-              }}>
-                {stage.label}
-                {stage.status === "error" && (
-                  <span style={{ fontSize: "0.6875rem", marginLeft: "0.5rem", opacity: 0.7 }}>(using defaults)</span>
-                )}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Right: Data cards */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <AnimatePresence>
-            {cards.map((card, i) => {
-              const CardContent = cardComponents[card.type];
-              return (
-                <motion.div
-                  key={card.type}
-                  {...cardTransition}
-                  transition={{ ...cardTransition.transition, delay: i >= prevCardsLen.current ? 0.2 : 0 }}
-                  style={{
-                    background: "rgba(245,245,245,0.03)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "1rem",
-                    padding: "1.5rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.75rem",
-                  }}
-                >
-                  {(() => {
-                    const { label, Icon } = cardLabels[card.type];
-                    return (
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                        <Icon size={11} style={{ color: "var(--fg-subtle)" }} />
-                        <span style={{
-                          fontSize: "0.6875rem",
-                          letterSpacing: "0.1em",
-                          textTransform: "uppercase",
-                          color: "var(--fg-subtle)",
-                        }}>
-                          {label}
-                        </span>
-                      </div>
-                    );
-                  })()}
-                  <CardContent data={card.data} />
-                </motion.div>
-              );
-            })}
+                <span style={{
+                  fontSize: "0.875rem",
+                  color: "var(--fg-muted)",
+                  letterSpacing: "-0.01em",
+                }}>
+                  {currentStage.label}
+                </span>
+              </motion.div>
+            )}
+            {allDone && (
+              <motion.div
+                key="done"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}
+              >
+                <Check size={14} style={{ color: "#4ade80" }} />
+                <span style={{ fontSize: "0.875rem", color: "#4ade80" }}>Ready</span>
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
+
+        {/* Progress bar */}
+        <div style={{
+          width: "100%",
+          maxWidth: "300px",
+          height: "2px",
+          background: "var(--border)",
+          borderRadius: "1px",
+          overflow: "hidden",
+        }}>
+          <motion.div
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            style={{ height: "100%", background: "var(--fg)" }}
+          />
+        </div>
+      </div>
+
+      {/* Data cards */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <AnimatePresence>
+          {cards.map((card, i) => {
+            const CardContent = cardComponents[card.type];
+            return (
+              <motion.div
+                key={card.type}
+                {...cardTransition}
+                transition={{ ...cardTransition.transition, delay: i >= prevCardsLen.current ? 0.2 : 0 }}
+                style={{
+                  background: "rgba(245,245,245,0.03)",
+                  border: "1px solid var(--border)",
+                  borderRadius: "1rem",
+                  padding: "1.5rem",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.75rem",
+                }}
+              >
+                {(() => {
+                  const { label, Icon } = cardLabels[card.type];
+                  return (
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                      <Icon size={11} style={{ color: "var(--fg-subtle)" }} />
+                      <span style={{
+                        fontSize: "0.6875rem",
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        color: "var(--fg-subtle)",
+                      }}>
+                        {label}
+                      </span>
+                    </div>
+                  );
+                })()}
+                <CardContent data={card.data} />
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
     </div>
   );

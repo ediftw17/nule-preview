@@ -79,7 +79,7 @@ export default function SubdomainPicker({ suggestedName, onClaim }: SubdomainPic
 
       <div style={{
         display: "flex",
-        alignItems: "center",
+        alignItems: "baseline",
         justifyContent: "center",
         gap: "0",
         fontSize: "clamp(1.125rem, 2.5vw, 1.5rem)",
@@ -102,14 +102,14 @@ export default function SubdomainPicker({ suggestedName, onClaim }: SubdomainPic
             fontWeight: "inherit",
             letterSpacing: "inherit",
             fontFamily: "inherit",
-            textAlign: "right",
-            width: `${Math.max(subdomain.length, 8)}ch`,
+            textAlign: "center",
+            width: `${Math.max(subdomain.length + 1, 8)}ch`,
             maxWidth: "300px",
-            padding: "0.25rem 0",
+            padding: "0.25rem 0.25rem",
             transition: "border-color 0.3s ease",
           }}
         />
-        <span style={{ color: "var(--fg-muted)" }}>.nule.io</span>
+        <span style={{ color: "var(--fg-muted)", flexShrink: 0 }}>.nule.io</span>
       </div>
 
       {/* Status indicator */}
