@@ -234,8 +234,8 @@ export default function BuilderPage() {
       position: "relative",
       overflow: "hidden",
     }}>
-      {/* Mesh gradient background — always present */}
-      <div style={{ position: "fixed", inset: 0, opacity: 0.2, pointerEvents: "none" }}>
+      {/* Mesh gradient background — fixed, full viewport */}
+      <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", opacity: 0.2, pointerEvents: "none", zIndex: 0 }}>
         <MeshGradient
           style={{ width: "100%", height: "100%" }}
           colors={["#000000", "#1a1a1a", "#333333", "#ffffff"]}
@@ -329,8 +329,20 @@ export default function BuilderPage() {
 
           {/* STEP 2: Scraping Progress */}
           {step === "scraping" && (
-            <motion.div key="scraping" {...stepTransition} style={{ paddingTop: "4rem", paddingBottom: "4rem" }}>
-              <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+            <motion.div key="scraping" {...stepTransition} style={{
+              paddingTop: "4rem",
+              paddingBottom: "4rem",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              minHeight: "80vh",
+            }}>
+              {/* Fixed header — not affected by card swaps */}
+              <div style={{
+                textAlign: "center",
+                marginBottom: "2rem",
+                flexShrink: 0,
+              }}>
                 <p style={{
                   fontSize: "0.7rem",
                   letterSpacing: "0.2em",
@@ -350,17 +362,27 @@ export default function BuilderPage() {
                 </h2>
               </div>
 
-              <ScrapingProgress
-                stages={stages}
-                cards={cards}
-                onComplete={handleScrapeComplete}
-              />
+              {/* Scraping content — fixed size container */}
+              <div style={{ width: "100%", flex: "0 0 auto" }}>
+                <ScrapingProgress
+                  stages={stages}
+                  cards={cards}
+                  onComplete={handleScrapeComplete}
+                />
+              </div>
             </motion.div>
           )}
 
-          {/* STEP 3: Preview Reveal */}
+          {/* STEP 3: Preview Reveal — fixed viewport, no scroll */}
           {step === "preview" && (
-            <motion.div key="preview" {...stepTransition} style={{ paddingTop: "4rem", paddingBottom: "4rem" }}>
+            <motion.div key="preview" {...stepTransition} style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 10,
+              display: "flex",
+              flexDirection: "column",
+              padding: "1rem 2rem",
+            }}>
               <PreviewReveal
                 subdomain={subdomain}
                 previewHtml={MOCK_PREVIEW_HTML}
