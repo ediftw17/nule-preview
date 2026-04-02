@@ -8,10 +8,12 @@ import { TextScramble } from "@/components/ui/text-scramble";
 interface PreviewRevealProps {
   subdomain: string;
   previewHtml: string;
+  liveUrl?: string;
 }
 
-export default function PreviewReveal({ subdomain, previewHtml }: PreviewRevealProps) {
-  const fullUrl = `${subdomain}.nule.io`;
+export default function PreviewReveal({ subdomain, previewHtml, liveUrl }: PreviewRevealProps) {
+  const fullUrl = liveUrl || `${subdomain}.nule.io`;
+  const displayUrl = fullUrl.replace(/^https?:\/\//, "");
 
   return (
     <div style={{
@@ -80,7 +82,7 @@ export default function PreviewReveal({ subdomain, previewHtml }: PreviewRevealP
               color: "var(--fg-muted)",
               margin: "0.25rem 0 0",
             }}>
-              Live preview at {fullUrl}
+              Live preview at {displayUrl}
             </p>
           </div>
 
@@ -162,9 +164,11 @@ export default function PreviewReveal({ subdomain, previewHtml }: PreviewRevealP
               letterSpacing: "-0.01em",
               fontFamily: "var(--font-geist-mono, monospace)",
             }}>
-              <TextScramble text={fullUrl} />
+              <TextScramble text={displayUrl} />
             </span>
-            <ExternalLink size={11} style={{ color: "var(--fg-subtle)" }} />
+            <a href={fullUrl.startsWith("http") ? fullUrl : `https://${fullUrl}`} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center" }}>
+              <ExternalLink size={11} style={{ color: "var(--fg-subtle)" }} />
+            </a>
           </div>
           <div style={{ width: "54px" }} />
         </motion.div>
